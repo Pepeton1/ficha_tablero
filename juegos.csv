@@ -1,0 +1,6 @@
+id,nombre,url,min_jugadores,max_jugadores,categoria,servidor,estado,color_tema,icono,descripcion
+secret-hitler,Secret Hitler,https://secret-hitler-mn7n.onrender.com,5,10,Deducción,render,activo,#e63946,🕵️,Identidades ocultas y política en una partida de engaño y estrategia.
+avalon,La Resistencia: Avalon,https://la-resistencia-avalon.onrender.com/,5,10,Deducción,render,activo,#4a90e2,⚔️,Caballeros y traidores deciden el destino de Camelot en secreto.
+conectados,Conectados,https://pepeton1.github.io/conectados/,2,2,Parejas,github,activo,#ff6b6b,💞,Trivia y preguntas para poner a prueba qué tanto se conocen en pareja.
+fuego-amigo,Fuego Amigo,#,6,15,Fiesta,render,proximamente,#f4a261,🔥,Roles secretos y dilemas donde cualquiera puede meter en aprietos al grupo.
+netas-ocultas,Netas Ocultas,#,4,10,Fiesta,render,proximamente,#9b5de5,🤫,Responde con la verdad o inventa una mentira convincente para engañar a todos.

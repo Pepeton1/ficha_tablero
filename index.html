@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ficha y Tablero — Club de Juegos de Mesa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #09111a;
+      --bg-surface: #111c28;
+      --bg-card: #13202e;
+      --gold: #d4af37;
+      --gold-light: #f0d77b;
+      --gold-dim: rgba(212, 175, 55, 0.25);
+      --text-main: #f5f7fa;
+      --text-muted: #9fb0c3;
+      --border-subtle: rgba(212, 175, 55, 0.18);
+      --radius: 18px;
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% -10%, #162638 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header */
+    header {
+      padding: 1.75rem 0 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 1.75rem;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--gold-dim);
+      background: #0d1722;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #f8e59b 0%, var(--gold) 55%, #b88b22 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .server-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(17, 28, 40, 0.9);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .status-dot.waking {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .btn-wake {
+      background: transparent;
+      color: var(--gold-light);
+      border: 1px solid var(--gold-dim);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-wake:hover {
+      background: rgba(212, 175, 55, 0.12);
+      border-color: var(--gold);
+    }
+
+    /* Filter Bar */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      padding: 0.9rem 1.15rem;
+      background: rgba(17, 28, 40, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+    }
+
+    .category-chips {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 0.5rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .chip:hover {
+      color: var(--text-main);
+      border-color: var(--gold-dim);
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, #d4af37, #b88b22);
+      color: #09111a;
+      border-color: transparent;
+    }
+
+    .player-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .player-filter select {
+      background: #0d1722;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.45rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: var(--transition);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--accent, var(--gold));
+      opacity: 0.85;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent, var(--gold));
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42), 0 0 24px color-mix(in srgb, var(--accent, var(--gold)) 22%, transparent);
+    }
+
+    .card.soon {
+      opacity: 0.72;
+    }
+
+    .card.soon:hover {
+      opacity: 0.92;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .icon-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.35rem;
+      background: rgba(9, 17, 26, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .badge-soon {
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .card h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .meta-tag {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.22rem 0.6rem;
+      border-radius: 8px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      flex-grow: 1;
+      margin-bottom: 1.4rem;
+    }
+
+    .card-btn {
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+    }
+
+    .card-btn.play {
+      background: linear-gradient(135deg, #d4af37, #b88b22);
+      color: #09111a;
+    }
+
+    .card-btn.play:hover {
+      filter: brightness(1.08);
+    }
+
+    .card-btn.preview {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light);
+      border: 1px solid var(--gold-dim);
+    }
+
+    .card-btn.preview:hover {
+      background: rgba(212, 175, 55, 0.14);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 16, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold-dim);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.5rem;
+      color: var(--gold-light);
+      margin: 0.75rem 0 0.5rem;
+    }
+
+    .modal p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-logo" id="logoContainer">
+            <img src="img/logo-ficha-tablero.png" alt="Ficha y Tablero" style="width:100%;height:100%;object-fit:cover;border-radius:13px;"
+              onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+            <span id="logoFallback" style="display:none; font-size:1.9rem;">♟️</span>
+          </div>
+          <div class="brand-text">
+            <h1>FICHA Y TABLERO</h1>
+            <p>Club de Juegos de Mesa</p>
+          </div>
+        </div>
+
+        <div class="server-controls">
+          <div class="status-pill" id="serverStatus">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Servidores listos</span>
+          </div>
+          <button class="btn-wake" id="wakeBtn" type="button">Despertar servidores</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="filters-bar" aria-label="Filtros de juegos">
+      <div class="category-chips" id="categoryChips"></div>
+      <div class="player-filter">
+        <label for="playerCount">¿Cuántos juegan?</label>
+        <select id="playerCount">
+          <option value="all">Cualquiera</option>
+          <option value="2">2 jugadores</option>
+          <option value="4">4 jugadores</option>
+          <option value="6">6 jugadores</option>
+          <option value="8">8 jugadores</option>
+          <option value="10">10 jugadores</option>
+          <option value="12">12+ jugadores</option>
+        </select>
+      </div>
+    </section>
+
+    <main class="games-grid" id="gamesGrid"></main>
+  </div>
+
+  <!-- Modal Próximamente -->
+  <div class="modal-backdrop" id="soonModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="icon-box" style="margin: 0 auto;" id="modalIcon"></div>
+      <h3 id="modalTitle"></h3>
+      <div class="meta-row" style="justify-content:center;" id="modalMeta"></div>
+      <p id="modalDesc"></p>
+      <button class="card-btn preview" type="button" id="closeModalBtn">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    let allGames = [];
+    let activeCategory = 'Todos';
+    let activePlayers = 'all';
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/).filter(line => line.trim() !== '');
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim());
+      return lines.slice(1).map(line => {
+        const values = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === ',' && !inQuotes) {
+            values.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        values.push(current.trim());
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = values[i] ?? '');
+        obj.min_jugadores = parseInt(obj.min_jugadores, 10) || 1;
+        obj.max_jugadores = parseInt(obj.max_jugadores, 10) || 99;
+        return obj;
+      });
+    }
+
+    function isImagePath(val) {
+      return /\.(png|jpe?g|webp|svg|gif)(\?.*)?$/i.test(val) || /^https?:\/\//i.test(val);
+    }
+
+    function renderIconHTML(icono, nombre) {
+      if (isImagePath(icono)) {
+        return `<img src="${icono}" alt="${nombre}" onerror="this.parentElement.textContent='🎲';" />`;
+      }
+      return icono || '🎲';
+    }
+
+    function wakeRenderServers(showFeedback = true) {
+      const renderGames = allGames.filter(g => g.servidor.toLowerCase() === 'render' && g.estado.toLowerCase() === 'activo' && g.url && g.url !== '#');
+      if (!renderGames.length) return;
+
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+
+      if (showFeedback) {
+        dot.classList.add('waking');
+        text.textContent = 'Despertando servidores...';
+      }
+
+      renderGames.forEach(g => {
+        fetch(g.url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+      });
+
+      setTimeout(() => {
+        dot.classList.remove('waking');
+        text.textContent = 'Señal enviada a Render';
+      }, 2800);
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryChips');
+      const categories = ['Todos', ...new Set(allGames.map(g => g.categoria).filter(Boolean))];
+      container.innerHTML = '';
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip ${cat === activeCategory ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderCategories();
+          renderGames();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function openSoonModal(game) {
+      document.getElementById('modalIcon').innerHTML = renderIconHTML(game.icono, game.nombre);
+      document.getElementById('modalTitle').textContent = game.nombre;
+      const range = game.min_jugadores === game.max_jugadores
+        ? `${game.min_jugadores} jugadores`
+        : `${game.min_jugadores}–${game.max_jugadores} jugadores`;
+      document.getElementById('modalMeta').innerHTML = `
+        <span class="meta-tag">${range}</span>
+        <span class="meta-tag">${game.categoria}</span>
+        <span class="badge badge-soon">En desarrollo</span>
+      `;
+      document.getElementById('modalDesc').textContent = game.descripcion;
+      document.getElementById('soonModal').classList.add('open');
+    }
+
+    function renderGames() {
+      const grid = document.getElementById('gamesGrid');
+      const filtered = allGames
+        .filter(g => activeCategory === 'Todos' || g.categoria === activeCategory)
+        .filter(g => {
+          if (activePlayers === 'all') return true;
+          const n = parseInt(activePlayers, 10);
+          return n >= g.min_jugadores && n <= g.max_jugadores;
+        })
+        .sort((a, b) => {
+          const aActive = a.estado.toLowerCase() === 'activo' ? 0 : 1;
+          const bActive = b.estado.toLowerCase() === 'activo' ? 0 : 1;
+          if (aActive !== bActive) return aActive - bActive;
+          return a.nombre.localeCompare(b.nombre, 'es');
+        });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">No hay juegos que coincidan con esos filtros. Prueba con otro número de jugadores o selecciona "Todos".</div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      filtered.forEach(game => {
+        const isActive = game.estado.toLowerCase() === 'activo' && game.url && game.url !== '#';
+        const range = game.min_jugadores === game.max_jugadores
+          ? `${game.min_jugadores} jug.`
+          : `${game.min_jugadores}–${game.max_jugadores} jug.`;
+
+        const card = document.createElement('article');
+        card.className = `card ${isActive ? '' : 'soon'}`;
+        card.style.setProperty('--accent', game.color_tema || '#d4af37');
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="icon-box">${renderIconHTML(game.icono, game.nombre)}</div>
+            <span class="badge ${isActive ? 'badge-active' : 'badge-soon'}">
+              ${isActive ? 'En línea' : 'Próximamente'}
+            </span>
+          </div>
+          <h2>${game.nombre}</h2>
+          <div class="meta-row">
+            <span class="meta-tag">${range}</span>
+            <span class="meta-tag">${game.categoria}</span>
+          </div>
+          <p>${game.descripcion}</p>
+        `;
+
+        if (isActive) {
+          const link = document.createElement('a');
+          link.className = 'card-btn play';
+          link.href = game.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Jugar ahora ▶';
+          card.addEventListener('mouseenter', () => {
+            if (game.servidor.toLowerCase() === 'render') {
+              fetch(game.url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+            }
+          });
+          card.appendChild(link);
+        } else {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'card-btn preview';
+          btn.textContent = 'Ver adelanto';
+          btn.addEventListener('click', () => openSoonModal(game));
+          card.appendChild(btn);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('juegos.csv', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar juegos.csv');
+        const text = await res.text();
+        allGames = parseCSV(text);
+        renderCategories();
+        renderGames();
+        wakeRenderServers(true);
+      } catch (err) {
+        document.getElementById('gamesGrid').innerHTML =
+          `<div class="empty-state">No se pudo leer <strong>juegos.csv</strong>. Asegúrate de subir ambos archivos a la misma carpeta en GitHub Pages.</div>`;
+      }
+    }
+
+    document.getElementById('playerCount').addEventListener('change', e => {
+      activePlayers = e.target.value;
+      renderGames();
+    });
+
+    document.getElementById('wakeBtn').addEventListener('click', () => wakeRenderServers(true));
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('soonModal').classList.remove('open');
+    });
+    document.getElementById('soonModal').addEventListener('click', e => {
+      if (e.target.id === 'soonModal') e.currentTarget.classList.remove('open');
+    });
+
+    init();
+  </script>
+</body>
+</html>
