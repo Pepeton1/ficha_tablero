@@ -205,17 +205,17 @@
       outline: none;
     }
 
-    /* Grid compacto para aprovechar mejor el ancho en TV y escritorio */
+    /* Grid para TV y escritorio */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
       gap: 1.15rem;
       align-items: stretch;
     }
 
     @media (min-width: 1200px) {
       .games-grid {
-        grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
         gap: 1.25rem;
       }
     }
@@ -227,7 +227,7 @@
       background: var(--bg-card);
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: var(--radius);
-      padding: 1.15rem;
+      padding: 1.05rem;
       transition: var(--transition);
       overflow: hidden;
     }
@@ -255,32 +255,34 @@
       opacity: 0.92;
     }
 
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .icon-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 13px;
+    /* Banner/logo 50% más ancho que alto (1.5 : 1) */
+    .banner-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.5 / 1;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.85rem;
-      background: rgba(9, 17, 26, 0.85);
+      font-size: 2.6rem;
+      background: rgba(9, 17, 26, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.08);
       overflow: hidden;
-      flex-shrink: 0;
+      margin-bottom: 0.85rem;
     }
 
-    .icon-box img {
+    .banner-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+    }
+
+    .banner-badge {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      backdrop-filter: blur(6px);
     }
 
     .badge {
@@ -288,21 +290,21 @@
       font-weight: 700;
       letter-spacing: 0.07em;
       text-transform: uppercase;
-      padding: 0.25rem 0.55rem;
+      padding: 0.25rem 0.58rem;
       border-radius: 999px;
       white-space: nowrap;
     }
 
     .badge-active {
-      background: rgba(34, 197, 94, 0.14);
+      background: rgba(10, 28, 18, 0.85);
       color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.3);
+      border: 1px solid rgba(74, 222, 128, 0.45);
     }
 
     .badge-soon {
-      background: rgba(212, 175, 55, 0.14);
+      background: rgba(34, 26, 8, 0.88);
       color: var(--gold-light);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      border: 1px solid rgba(212, 175, 55, 0.45);
     }
 
     .card h2 {
@@ -317,7 +319,7 @@
     .meta-row {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
       flex-wrap: wrap;
       margin-bottom: 0.65rem;
     }
@@ -468,7 +470,7 @@
   <!-- Modal Próximamente -->
   <div class="modal-backdrop" id="soonModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <div class="icon-box" style="margin: 0 auto;" id="modalIcon"></div>
+      <div class="banner-box" id="modalIcon"></div>
       <h3 id="modalTitle"></h3>
       <div class="meta-row" style="justify-content:center;" id="modalMeta"></div>
       <p id="modalDesc"></p>
@@ -481,6 +483,14 @@
     let activeCategory = 'Todos';
     let activePlayers = 'all';
     let wakeTimer = null;
+
+    function splitCategories(rawCat) {
+      if (!rawCat) return [];
+      return rawCat
+        .split(/[|/]/)
+        .map(c => c.trim())
+        .filter(Boolean);
+    }
 
     function parseCSV(text) {
       const lines = text.trim().split(/\r?\n/).filter(line => line.trim() !== '');
@@ -506,6 +516,7 @@
         headers.forEach((h, i) => obj[h] = values[i] ?? '');
         obj.min_jugadores = parseInt(obj.min_jugadores, 10) || 1;
         obj.max_jugadores = parseInt(obj.max_jugadores, 10) || 99;
+        obj.categorias = splitCategories(obj.categoria);
         return obj;
       });
     }
@@ -545,7 +556,10 @@
 
     function renderCategories() {
       const container = document.getElementById('categoryChips');
-      const categories = ['Todos', ...new Set(allGames.map(g => g.categoria).filter(Boolean))];
+      const uniqueCats = new Set();
+      allGames.forEach(g => g.categorias.forEach(c => uniqueCats.add(c)));
+      const categories = ['Todos', ...Array.from(uniqueCats)];
+
       container.innerHTML = '';
       categories.forEach(cat => {
         const btn = document.createElement('button');
@@ -567,9 +581,10 @@
       const range = game.min_jugadores === game.max_jugadores
         ? `${game.min_jugadores} jugadores`
         : `${game.min_jugadores}–${game.max_jugadores} jugadores`;
+      const catTags = game.categorias.map(c => `<span class="meta-tag">${c}</span>`).join('');
       document.getElementById('modalMeta').innerHTML = `
         <span class="meta-tag">${range}</span>
-        <span class="meta-tag">${game.categoria}</span>
+        ${catTags}
         <span class="badge badge-soon">En desarrollo</span>
       `;
       document.getElementById('modalDesc').textContent = game.descripcion;
@@ -579,7 +594,7 @@
     function renderGames() {
       const grid = document.getElementById('gamesGrid');
       const filtered = allGames
-        .filter(g => activeCategory === 'Todos' || g.categoria === activeCategory)
+        .filter(g => activeCategory === 'Todos' || g.categorias.includes(activeCategory))
         .filter(g => {
           if (activePlayers === 'all') return true;
           const n = parseInt(activePlayers, 10);
@@ -603,22 +618,23 @@
         const range = game.min_jugadores === game.max_jugadores
           ? `${game.min_jugadores} jug.`
           : `${game.min_jugadores}–${game.max_jugadores} jug.`;
+        const catTags = game.categorias.map(c => `<span class="meta-tag">${c}</span>`).join('');
 
         const card = document.createElement('article');
         card.className = `card ${isActive ? '' : 'soon'}`;
         card.style.setProperty('--accent', game.color_tema || '#d4af37');
 
         card.innerHTML = `
-          <div class="card-top">
-            <div class="icon-box">${renderIconHTML(game.icono, game.nombre)}</div>
-            <span class="badge ${isActive ? 'badge-active' : 'badge-soon'}">
+          <div class="banner-box">
+            ${renderIconHTML(game.icono, game.nombre)}
+            <span class="badge banner-badge ${isActive ? 'badge-active' : 'badge-soon'}">
               ${isActive ? 'En línea' : 'Próximamente'}
             </span>
           </div>
           <h2>${game.nombre}</h2>
           <div class="meta-row">
             <span class="meta-tag">${range}</span>
-            <span class="meta-tag">${game.categoria}</span>
+            ${catTags}
           </div>
           <p>${game.descripcion}</p>
         `;
